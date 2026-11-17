@@ -12,8 +12,8 @@
   <a href="https://chromewebstore.google.com/detail/mmbiocdjckammlfdcafklhfjdlkdffcp">
     <img src="https://img.shields.io/badge/Chrome%20Web%20Store-Add%20to%20Chrome-4285F4?logo=googlechrome&logoColor=white" alt="Install from the Chrome Web Store">
   </a>
-  <a href="https://github.com/mrchipset/fullscreen-time/issues">
-    <img src="https://img.shields.io/badge/Microsoft%20Edge-coming%20soon-5C6B82" alt="Microsoft Edge Add-ons coming soon">
+  <a href="https://microsoftedge.microsoft.com/addons/detail/helkggbojmfenggmpmjfdjanbpmdbajm">
+    <img src="https://img.shields.io/badge/Microsoft%20Edge-Add%20to%20Edge-0078D7" alt="Install from Microsoft Edge Add-ons">
   </a>
 </p>
 
@@ -48,7 +48,7 @@ A Chrome / Edge extension (Manifest V3) that overlays playback progress and the 
 | Store | Status | Link |
 | --- | --- | --- |
 | Chrome Web Store | Live, v1.0.1 | [Add to Chrome](https://chromewebstore.google.com/detail/mmbiocdjckammlfdcafklhfjdlkdffcp) |
-| Microsoft Edge Add-ons | In preparation | — |
+| Microsoft Edge Add-ons | Live, v1.0.1 | [Add to Edge](https://microsoftedge.microsoft.com/addons/detail/helkggbojmfenggmpmjfdjanbpmdbajm) |
 
 Requirements: Chrome or Edge (Chromium) **114+**; Node.js 22+ and pnpm are only needed for building.
 
@@ -132,6 +132,7 @@ Released under the [MIT License](LICENSE). You may use, modify, and redistribute
 ## Links
 
 - Chrome Web Store: https://chromewebstore.google.com/detail/mmbiocdjckammlfdcafklhfjdlkdffcp
+- Microsoft Edge Add-ons: https://microsoftedge.microsoft.com/addons/detail/helkggbojmfenggmpmjfdjanbpmdbajm
 - GitHub: https://github.com/mrchipset/fullscreen-time
 - Issues: https://github.com/mrchipset/fullscreen-time/issues
 - Testing SOP (Chinese): [docs/testing-sop.md](docs/testing-sop.md)

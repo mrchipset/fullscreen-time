@@ -12,8 +12,8 @@
   <a href="https://chromewebstore.google.com/detail/mmbiocdjckammlfdcafklhfjdlkdffcp">
     <img src="https://img.shields.io/badge/Chrome%20%E5%BA%94%E7%94%A8%E5%95%86%E5%BA%97-%E5%AE%89%E8%A3%85-4285F4?logo=googlechrome&logoColor=white" alt="从 Chrome 应用商店安装">
   </a>
-  <a href="https://github.com/mrchipset/fullscreen-time/issues">
-    <img src="https://img.shields.io/badge/Edge%20%E5%95%86%E5%BA%97-%E7%AD%B9%E5%A4%87%E4%B8%AD-5C6B82" alt="Edge 商店筹备中">
+  <a href="https://microsoftedge.microsoft.com/addons/detail/helkggbojmfenggmpmjfdjanbpmdbajm">
+    <img src="https://img.shields.io/badge/Edge%20%E5%95%86%E5%BA%97-%E5%AE%89%E8%A3%85-0078D7" alt="从 Edge 商店安装">
   </a>
 </p>
 
@@ -48,7 +48,7 @@
 | 商店 | 状态 | 链接 |
 | --- | --- | --- |
 | Chrome 应用商店 | 已上架，v1.0.1 | [安装扩展](https://chromewebstore.google.com/detail/mmbiocdjckammlfdcafklhfjdlkdffcp) |
-| Microsoft Edge 加载项 | 筹备中 | — |
+| Microsoft Edge 加载项 | 已上架，v1.0.1 | [安装扩展](https://microsoftedge.microsoft.com/addons/detail/helkggbojmfenggmpmjfdjanbpmdbajm) |
 
 环境要求：Chrome 或 Edge（Chromium）**114+**；Node.js 22+、pnpm 仅构建时需要。
 
@@ -132,6 +132,7 @@ store/                # Chrome Web Store 素材与文案
 ## 相关链接
 
 - Chrome 应用商店：https://chromewebstore.google.com/detail/mmbiocdjckammlfdcafklhfjdlkdffcp
+- Edge 商店：https://microsoftedge.microsoft.com/addons/detail/helkggbojmfenggmpmjfdjanbpmdbajm
 - GitHub 仓库：https://github.com/mrchipset/fullscreen-time
 - 问题反馈：https://github.com/mrchipset/fullscreen-time/issues
 - 测试 SOP：[docs/testing-sop.md](docs/testing-sop.md)
