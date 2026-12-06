@@ -29,7 +29,7 @@ A Chrome / Edge extension (Manifest V3) that overlays playback progress and the 
 
 - **Video overlay**: shows `current time / duration | system clock`, updated every second.
 - **Browser / non-video overlay**: shows `HH:MM:SS` in F11 or non-video element fullscreen.
-- **Display controls**: independently toggle seconds, playback progress, and idle auto-hide.
+- **Display controls**: independently toggle seconds, playback progress, and idle auto-hide. Font size is adjustable with a slider in the popup (10–60 px); wheel resizing over the clock is off by default and can be enabled in the popup.
 - **Layout and position**: snap to top center or drag to float; video/window positions are remembered separately and can be reset.
 - **Shortcuts**: `F9` toggles layout, `F10` toggles visibility. The settings page records custom combinations, validates conflicts and reserved browser keys, and supports Esc to cancel, Delete to unbind, and reset to defaults.
 - **Close and restore**: the overlay has a close button; it restores when fullscreen exits and can be toggled with a shortcut.

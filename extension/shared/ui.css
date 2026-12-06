@@ -652,6 +652,41 @@ body.popup-body::-webkit-scrollbar-corner {
   line-height: 1.4;
 }
 
+.setting-row--stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--ui-space-2);
+}
+
+.setting-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+}
+
+.setting-value {
+  color: var(--ui-color-accent-strong);
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.range-input {
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--ui-color-accent);
+  cursor: pointer;
+}
+
+.range-input:focus-visible {
+  outline: var(--ui-focus-ring);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
 .switch-input {
   position: relative;
   flex: 0 0 auto;

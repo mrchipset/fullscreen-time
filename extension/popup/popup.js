@@ -9,9 +9,17 @@ const layoutFloatRadio = document.getElementById('layoutFloat');
 const langSelector = document.getElementById('langSelector');
 const resetFloatButton = document.getElementById('resetFloatButton');
 const resetFloatStatus = document.getElementById('resetFloatStatus');
+const fontSizeRange = document.getElementById('fontSize');
+const fontSizeValue = document.getElementById('fontSizeValue');
+const wheelZoomCheckbox = document.getElementById('wheelZoom');
 const PRIVACY_POLICY_URL = 'https://mrchipset.github.io/fullscreen-time/privacy-policy.html';
 
+// Keep in sync with FONT_SIZE_* in src/widgets.js and the range bounds below.
+const FONT_SIZE_DEFAULT = 15;
+const FONT_SIZE_SAVE_DELAY = 300;
+
 let resetStatusTimer = null;
+let fontSizeSaveTimer = null;
 
 function clearResetStatusTimer() {
   if (resetStatusTimer) {
@@ -27,6 +35,27 @@ function showResetStatus(messageKey) {
     resetFloatStatus.textContent = '';
     resetStatusTimer = null;
   }, 3000);
+}
+
+function clampFontSize(value) {
+  const numeric = Math.round(Number(value));
+  if (!Number.isFinite(numeric)) return FONT_SIZE_DEFAULT;
+  const min = Number(fontSizeRange.min);
+  const max = Number(fontSizeRange.max);
+  return Math.min(max, Math.max(min, numeric));
+}
+
+// Reflect a font size in the slider and its readout; returns the clamped value.
+function renderFontSize(value) {
+  const size = clampFontSize(value);
+  fontSizeRange.value = String(size);
+  fontSizeRange.setAttribute('aria-valuetext', `${size} px`);
+  fontSizeValue.textContent = `${size} px`;
+  return size;
+}
+
+function saveFontSize(value) {
+  chrome.storage.sync.set({ fontSize: clampFontSize(value) });
 }
 
 // 页面加载时
@@ -48,7 +77,9 @@ document.addEventListener('DOMContentLoaded', () => {
       showSeconds: true,
       showProgress: true,
       autoHide: false,
-      layoutMode: 'snap'
+      layoutMode: 'snap',
+      fontSize: FONT_SIZE_DEFAULT,
+      wheelZoom: false
     },
     (items) => {
       showWhenVideoFullscreenCheckbox.checked = items.showWhenVideoFullscreen;
@@ -56,6 +87,8 @@ document.addEventListener('DOMContentLoaded', () => {
       showSecondsCheckbox.checked = items.showSeconds;
       showProgressCheckbox.checked = items.showProgress;
       autoHideCheckbox.checked = items.autoHide;
+      renderFontSize(items.fontSize);
+      wheelZoomCheckbox.checked = items.wheelZoom === true;
       if (items.layoutMode === 'float') {
         layoutFloatRadio.checked = true;
       } else {
@@ -95,6 +128,10 @@ autoHideCheckbox.addEventListener('change', (event) => {
   chrome.storage.sync.set({ autoHide: event.target.checked });
 });
 
+wheelZoomCheckbox.addEventListener('change', (event) => {
+  chrome.storage.sync.set({ wheelZoom: event.target.checked });
+});
+
 layoutSnapRadio.addEventListener('change', () => {
   if (layoutSnapRadio.checked) {
     chrome.storage.sync.set({ layoutMode: 'snap' });
@@ -105,6 +142,31 @@ layoutFloatRadio.addEventListener('change', () => {
   if (layoutFloatRadio.checked) {
     chrome.storage.sync.set({ layoutMode: 'float' });
   }
+});
+
+// 字号：拖动时即时更新读数，停顿/松手后再写入存储，避免写配额被刷爆
+fontSizeRange.addEventListener('input', () => {
+  renderFontSize(fontSizeRange.value);
+  if (fontSizeSaveTimer) clearTimeout(fontSizeSaveTimer);
+  fontSizeSaveTimer = setTimeout(() => {
+    fontSizeSaveTimer = null;
+    saveFontSize(fontSizeRange.value);
+  }, FONT_SIZE_SAVE_DELAY);
+});
+
+fontSizeRange.addEventListener('change', () => {
+  if (fontSizeSaveTimer) {
+    clearTimeout(fontSizeSaveTimer);
+    fontSizeSaveTimer = null;
+  }
+  saveFontSize(fontSizeRange.value);
+});
+
+// 在全屏浮层上用滚轮调字号时，同步更新已打开的弹窗
+chrome.storage.onChanged.addListener((changes, namespace) => {
+  if (namespace !== 'sync' || !changes.fontSize) return;
+  if (document.activeElement === fontSizeRange) return;
+  renderFontSize(changes.fontSize.newValue);
 });
 
 // 重置浮动位置

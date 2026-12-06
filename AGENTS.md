@@ -66,11 +66,21 @@ extension/
     into the container. Content script runs in `all_frames`; frame/embed/object
     fullscreen is treated as child-owned to avoid duplicate clocks.
 - Settings stored via `chrome.storage.sync` (booleans: `showWhenVideoFullscreen`,
-  `showOnFullscreen`, `showSeconds`, `showProgress`, `autoHide`; strings:
+  `showOnFullscreen`, `showSeconds`, `showProgress`, `autoHide`, `wheelZoom`; strings:
   `layoutMode`, `floatPositionVideo`, `floatPositionWindow`, `language`,
-  `keyToggleLayout`, `keyToggleVisibility`). Missing shortcut keys default to
+  `keyToggleLayout`, `keyToggleVisibility`; number: `fontSize`, 10–60 px,
+  default 15). Missing shortcut keys default to
   `F9`/`F10`; empty string disables a binding. Changes propagate in real-time via
   `chrome.storage.onChanged`.
+- **Font size**: both overlay widgets share one `fontSize` setting. Scrolling the
+  mouse wheel while the cursor is over a visible clock resizes it (±~2 px per
+  notch, ±1 px per smooth trackpad step), then persists it with a short debounce.
+  The popup slider writes the same key. The wheel listener is scoped to the
+  overlay element (bubble phase), so the rest of the page keeps its own wheel
+  handling; resizing is gated by `wheelZoom` (default off) — when off no listener
+  is attached, and at the 10/60 px limits the event is not consumed either. In
+  native `<video>` popover mode the overlay is `pointer-events: none`, so wheel
+  resizing only reaches the clock through its close button there.
 - **Language** changes propagate to open popup/settings/doc pages and content-script
   widgets; locale files are fetched through `web_accessible_resources`.
 - `background.js` is an empty service worker. It exists and is registered — don't

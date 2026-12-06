@@ -28,6 +28,15 @@ const POPOVER_SUPPORTED = typeof HTMLElement !== 'undefined' &&
 
 const OVERLAY_STYLE_ID = 'fs-time-overlay-styles';
 
+// Shared by both overlay widgets; stored in px.
+const FONT_SIZE_MIN = 10;
+const FONT_SIZE_MAX = 60;
+const FONT_SIZE_DEFAULT = 15;
+// Wheel deltas are accumulated so a smooth trackpad steps one pixel at a time
+// while a mouse-wheel notch (deltaY 100+) changes the size by roughly 2px.
+const WHEEL_DELTA_THRESHOLD = 50;
+const FONT_SIZE_PERSIST_DELAY = 400;
+
 const OVERLAY_STYLES = `
   .fs-time-overlay {
     position: fixed;
@@ -202,11 +211,19 @@ const DEFAULT_SETTINGS = {
   autoHide: false,
   layoutMode: 'snap',
   floatPositionVideo: null,
-  floatPositionWindow: null
+  floatPositionWindow: null,
+  fontSize: FONT_SIZE_DEFAULT,
+  wheelZoom: false
 };
 
 function hasOwn(object, key) {
   return Object.prototype.hasOwnProperty.call(object, key);
+}
+
+function clampFontSize(value) {
+  const numeric = Math.round(Number(value));
+  if (!Number.isFinite(numeric)) return FONT_SIZE_DEFAULT;
+  return Math.min(FONT_SIZE_MAX, Math.max(FONT_SIZE_MIN, numeric));
 }
 
 export class TimeDisplay {
@@ -242,6 +259,12 @@ export class TimeDisplay {
     this._boundPointerMove = null;
     this._boundPointerUp = null;
     this._boundPointerCancel = null;
+
+    this._boundWheel = null;
+    this._wheelAccum = 0;
+    this._fontSizePersistTimer = null;
+
+    this._applyFontSize();
   }
 
   // --- settings -----------------------------------------------------------
@@ -273,6 +296,14 @@ export class TimeDisplay {
     if (hasOwn(settings, 'floatPositionWindow')) {
       this.floatPositionWindow = settings.floatPositionWindow || null;
     }
+    if (hasOwn(settings, 'fontSize')) {
+      this.fontSize = clampFontSize(settings.fontSize);
+      this._applyFontSize();
+    }
+    if (hasOwn(settings, 'wheelZoom')) {
+      this.wheelZoom = settings.wheelZoom === true;
+      if (this._visible) this._setupWheelResize();
+    }
 
     // Re-translate the close button when settings/language are re-applied.
     this._refreshCloseButtonLabel();
@@ -284,6 +315,17 @@ export class TimeDisplay {
     const label = t('closeBtnTitle');
     this._closeBtn.title = label;
     this._closeBtn.setAttribute('aria-label', label);
+  }
+
+  _applyFontSize() {
+    if (!this.timeElement) return;
+    this.timeElement.style.fontSize = `${this.fontSize}px`;
+
+    // A larger clock can overflow a saved float position; re-clamp it.
+    if (this._visible && this.layoutMode === 'float') {
+      const saved = this._getFloatPosition();
+      if (saved) this._applyFloatPosition(saved);
+    }
   }
 
   displayType() {
@@ -520,6 +562,7 @@ export class TimeDisplay {
     }
 
     this.updateTime();
+    this._setupWheelResize();
 
     // A popover container is pointer-events:none (display-only), so dragging
     // is not possible/meaningful there.
@@ -545,6 +588,7 @@ export class TimeDisplay {
     this.clearAutoHideTimer();
     this.teardownWakeListener();
     this.teardownDragging();
+    this._teardownWheelResize();
     this._teardownPopover();
 
     if (this.timeElement) {
@@ -739,6 +783,105 @@ export class TimeDisplay {
     if (!this.timeElement) return;
     this.timeElement.classList.remove('is-faded');
     this.timeElement.style.pointerEvents = this._popoverMode ? 'none' : 'auto';
+  }
+
+  // --- font size (mouse wheel) --------------------------------------------
+
+  // Listening on the overlay element itself keeps the page's wheel handling
+  // untouched everywhere else: only wheel events that actually hit the clock
+  // ever reach this handler.
+  _setupWheelResize() {
+    this._teardownWheelResize();
+
+    // Disabled: no listener at all, so the page keeps its normal wheel routing.
+    if (!this.wheelZoom || !this.timeElement) return;
+
+    this._boundWheel = (e) => this._onWheel(e);
+    this.timeElement.addEventListener('wheel', this._boundWheel, {
+      passive: false
+    });
+  }
+
+  _teardownWheelResize() {
+    if (this._boundWheel) {
+      if (this.timeElement) {
+        // Must match the listener's capture flag exactly, otherwise the
+        // listener leaks and every show() stacks another handler.
+        this.timeElement.removeEventListener('wheel', this._boundWheel);
+      }
+      this._boundWheel = null;
+    }
+    this._wheelAccum = 0;
+
+    // Flush a pending write so a resize survives an immediate fullscreen exit.
+    if (this._fontSizePersistTimer) {
+      clearTimeout(this._fontSizePersistTimer);
+      this._fontSizePersistTimer = null;
+      this._persistFontSize();
+    }
+  }
+
+  _isPointerOverElement(e) {
+    if (!this.timeElement) return false;
+    const rect = this.timeElement.getBoundingClientRect();
+    return e.clientX >= rect.left && e.clientX <= rect.right &&
+           e.clientY >= rect.top && e.clientY <= rect.bottom;
+  }
+
+  _onWheel(e) {
+    if (!this.wheelZoom || !this._visible || !this.timeElement || !e.deltaY) return;
+    if (!this._isPointerOverElement(e)) return;
+    if (this.timeElement.classList.contains('is-faded')) return;
+
+    // At a size limit nothing can change, so leave the event alone and keep
+    // the page's normal wheel behavior.
+    const grow = e.deltaY < 0;
+    if (grow ? this.fontSize >= FONT_SIZE_MAX : this.fontSize <= FONT_SIZE_MIN) {
+      this._wheelAccum = 0;
+      return;
+    }
+
+    const unit = e.deltaMode === 1 ? 16 :
+                 (e.deltaMode === 2 ? window.innerHeight : 1);
+    this._wheelAccum += e.deltaY * unit;
+
+    // A slow trackpad gesture must not scroll the page while it accumulates
+    // into a size step.
+    if (Math.abs(this._wheelAccum) < WHEEL_DELTA_THRESHOLD) {
+      this._consumeWheel(e);
+      return;
+    }
+
+    // Scrolling up (negative deltaY) enlarges, scrolling down shrinks.
+    const steps = Math.trunc(this._wheelAccum / WHEEL_DELTA_THRESHOLD);
+    this._wheelAccum -= steps * WHEEL_DELTA_THRESHOLD;
+
+    this._consumeWheel(e);
+
+    this.fontSize = clampFontSize(this.fontSize - steps);
+    this._applyFontSize();
+    this._scheduleFontSizePersist();
+  }
+
+  _consumeWheel(e) {
+    // Keep the page from scrolling/zooming while resizing the clock.
+    e.preventDefault();
+    e.stopPropagation();
+    this._wake();
+  }
+
+  _scheduleFontSizePersist() {
+    if (this._fontSizePersistTimer) clearTimeout(this._fontSizePersistTimer);
+    this._fontSizePersistTimer = setTimeout(() => {
+      this._fontSizePersistTimer = null;
+      this._persistFontSize();
+    }, FONT_SIZE_PERSIST_DELAY);
+  }
+
+  _persistFontSize() {
+    // Storage sync dispatches the change back to every widget (including this
+    // one) through the settings listener in index.js.
+    chrome.storage.sync.set({ fontSize: this.fontSize });
   }
 
   setupDragging() {
@@ -947,6 +1090,7 @@ export class TimeDisplay {
     this.clearAutoHideTimer();
     this.teardownWakeListener();
     this.teardownDragging();
+    this._teardownWheelResize();
     this._teardownPopover();
     this._hideDismissHint();
 

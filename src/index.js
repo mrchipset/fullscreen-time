@@ -33,7 +33,9 @@ const DEFAULT_SETTINGS = {
   autoHide: false,
   layoutMode: 'snap',
   floatPositionVideo: null,
-  floatPositionWindow: null
+  floatPositionWindow: null,
+  fontSize: 15,
+  wheelZoom: false
 };
 
 const settings = Object.assign({}, DEFAULT_SETTINGS);
@@ -68,7 +70,9 @@ const SETTING_KEYS = [
   'autoHide',
   'layoutMode',
   'floatPositionVideo',
-  'floatPositionWindow'
+  'floatPositionWindow',
+  'fontSize',
+  'wheelZoom'
 ];
 
 // video -> widget (prevents duplicate binding)
@@ -151,6 +155,8 @@ function loadSettings() {
       settings.layoutMode = items.layoutMode === 'float' ? 'float' : 'snap';
       settings.floatPositionVideo = items.floatPositionVideo || null;
       settings.floatPositionWindow = items.floatPositionWindow || null;
+      settings.fontSize = items.fontSize;
+      settings.wheelZoom = items.wheelZoom === true;
 
       // One-time migration of the legacy shared float position. Use it for
       // both widget types, then remove the old key.

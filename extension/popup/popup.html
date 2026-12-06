@@ -85,6 +85,43 @@
             aria-describedby="descShowProgress"
           >
         </div>
+
+        <div class="setting-row setting-row--stack">
+          <div class="setting-copy">
+            <div class="setting-label-row">
+              <label class="setting-label" for="fontSize" data-i18n="labelFontSize">Font size</label>
+              <output class="setting-value" id="fontSizeValue" for="fontSize">15 px</output>
+            </div>
+            <p class="setting-description" id="descFontSize" data-i18n="descFontSize">
+              Drag the slider to set the clock size (10–60 px).
+            </p>
+          </div>
+          <input
+            class="range-input"
+            type="range"
+            id="fontSize"
+            min="10"
+            max="60"
+            step="1"
+            value="15"
+            aria-describedby="descFontSize"
+          >
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-copy">
+            <label class="setting-label" for="wheelZoom" data-i18n="labelWheelZoom">Scroll wheel to resize</label>
+            <p class="setting-description" id="descWheelZoom" data-i18n="descWheelZoom">
+              Scroll over the clock to change its size. Turn this off to keep the page's normal wheel behavior.
+            </p>
+          </div>
+          <input
+            class="switch-input"
+            type="checkbox"
+            id="wheelZoom"
+            aria-describedby="descWheelZoom"
+          >
+        </div>
       </div>
     </section>
 

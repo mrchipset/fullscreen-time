@@ -27,6 +27,22 @@
     "message": "Show playback progress",
     "description": "Popup toggle label for playback progress"
   },
+  "labelFontSize": {
+    "message": "Font size",
+    "description": "Popup label for the overlay font size slider"
+  },
+  "descFontSize": {
+    "message": "Drag the slider to set the clock size (10–60 px).",
+    "description": "Description of the font size slider"
+  },
+  "labelWheelZoom": {
+    "message": "Scroll wheel to resize",
+    "description": "Popup toggle label for wheel-based font resizing"
+  },
+  "descWheelZoom": {
+    "message": "When on, scrolling over the clock changes its size. Off keeps the page's normal wheel behavior.",
+    "description": "Description of the wheel resize toggle"
+  },
   "labelAutoHide": {
     "message": "Auto-hide when idle",
     "description": "Popup toggle label for auto-hide"
@@ -158,6 +174,10 @@
   "docSettingShowFullscreen": {
     "message": "<strong>Browser / other fullscreen overlay:</strong> Shows the clock in browser fullscreen or in fullscreen on page content without a video. Embedded/iframe players are handled inside the frame; a non-video embed may not show a clock. It never stacks with the video overlay.",
     "description": "Documentation description of the non-video fullscreen overlay setting"
+  },
+  "docSettingFontSize": {
+    "message": "<strong>Font size:</strong> Drag the slider in the popup to set the clock size (10–60 px, shared by both overlays). To resize with the mouse wheel instead, turn on “Scroll wheel to resize”.",
+    "description": "Documentation description of the overlay font size setting"
   },
   "docTip": {
     "message": "<strong>\ud83d\udca1 Tip:</strong> If the time display doesn't appear, try refreshing the page or reloading the extension.",

@@ -27,6 +27,22 @@
     "message": "显示播放进度",
     "description": "Popup toggle label for playback progress"
   },
+  "labelFontSize": {
+    "message": "字号",
+    "description": "Popup label for the overlay font size slider"
+  },
+  "descFontSize": {
+    "message": "拖动滑块调整字号（10–60 px）；如需滚轮调整，可在下方开启。",
+    "description": "Description of the font size slider"
+  },
+  "labelWheelZoom": {
+    "message": "滚轮调整字号",
+    "description": "Popup toggle label for wheel-based font resizing"
+  },
+  "descWheelZoom": {
+    "message": "开启后可在时钟上滚动滚轮调整字号；关闭时页面保持原有的滚轮行为。",
+    "description": "Description of the wheel resize toggle"
+  },
   "labelAutoHide": {
     "message": "空闲时自动隐藏",
     "description": "Popup toggle label for auto-hide"
@@ -158,6 +174,10 @@
   "docSettingShowFullscreen": {
     "message": "<strong>浏览器或其他无视频全屏浮层：</strong> 在浏览器全屏，或不含视频的页面内容全屏中显示时钟。嵌入式/iframe 播放器由子框架处理，非视频嵌入内容可能不显示时钟；不会与视频浮层叠加。",
     "description": "Documentation description of the non-video fullscreen overlay setting"
+  },
+  "docSettingFontSize": {
+    "message": "<strong>字号：</strong>在弹窗中拖动滑块设置时钟大小（10–60 px，两种浮层共用）。若想改用鼠标滚轮调整，请开启「滚轮调整字号」，页面其他区域的滚轮行为不受影响。",
+    "description": "Documentation description of the overlay font size setting"
   },
   "docTip": {
     "message": "<strong>\ud83d\udca1 提示：</strong> 如果时间显示没有出现，请尝试刷新页面或重新加载扩展。",
