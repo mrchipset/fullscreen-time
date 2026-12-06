@@ -208,11 +208,11 @@
     "description": "Documentation section heading for version info"
   },
   "docVersionLabel": {
-    "message": "版本：1.0.1",
+    "message": "版本：1.0.2",
     "description": "Documentation version label"
   },
   "docDateLabel": {
-    "message": "更新日期：2026-11-09",
+    "message": "更新日期：2026-12-06",
     "description": "Documentation update date label"
   },
   "msgLoaded": {

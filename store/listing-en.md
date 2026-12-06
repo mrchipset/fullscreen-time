@@ -21,6 +21,7 @@ Features:
 - Video overlay: current time / duration | system clock, updated every second.
 - Browser or other non-video fullscreen: system clock only.
 - Independent toggles for seconds, playback progress and idle auto-hide.
+- Adjustable clock size: set 10–60 px with a slider in the popup (shared by both overlays), or turn on "Scroll wheel to resize" and scroll over the clock in fullscreen. Wheel resizing is off by default and never changes how the rest of the page handles the wheel.
 - Snap-to-top or draggable float layout; positions are remembered separately for video and window overlays and can be reset.
 - Default shortcuts: F9 toggles layout, F10 toggles visibility. A recorder supports custom combinations with conflict and reserved-key validation.
 - English / Chinese UI; switching updates the popup, settings page, documentation and overlay labels.
@@ -35,7 +36,7 @@ Requirements:
 
 Permissions:
 
-- `storage`: save display options, layout, language and shortcut bindings.
+- `storage`: save display options, font size, layout, language and shortcut bindings.
 - Content script on all sites: detect page videos and fullscreen state to render the overlay. It does not read or upload page text, forms, browsing history or video content.
 - `all_frames` / `match_about_blank` / `match_origin_as_fallback`: support players inside iframes, frames, embeds and objects.
 - `web_accessible_resources` for `_locales/*`: the content script loads local locale files.

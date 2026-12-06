@@ -47,8 +47,8 @@ A Chrome / Edge extension (Manifest V3) that overlays playback progress and the 
 
 | Store | Status | Link |
 | --- | --- | --- |
-| Chrome Web Store | Live, v1.0.1 | [Add to Chrome](https://chromewebstore.google.com/detail/mmbiocdjckammlfdcafklhfjdlkdffcp) |
-| Microsoft Edge Add-ons | Live, v1.0.1 | [Add to Edge](https://microsoftedge.microsoft.com/addons/detail/helkggbojmfenggmpmjfdjanbpmdbajm) |
+| Chrome Web Store | Live, v1.0.2 | [Add to Chrome](https://chromewebstore.google.com/detail/mmbiocdjckammlfdcafklhfjdlkdffcp) |
+| Microsoft Edge Add-ons | Live, v1.0.2 | [Add to Edge](https://microsoftedge.microsoft.com/addons/detail/helkggbojmfenggmpmjfdjanbpmdbajm) |
 
 Requirements: Chrome or Edge (Chromium) **114+**; Node.js 22+ and pnpm are only needed for building.
 
@@ -138,4 +138,4 @@ Released under the [MIT License](LICENSE). You may use, modify, and redistribute
 - Testing SOP (Chinese): [docs/testing-sop.md](docs/testing-sop.md)
 - Chrome Web Store preparation: [store/README.md](store/README.md)
 
-Current version: `V1.0.1`
+Current version: `V1.0.2`

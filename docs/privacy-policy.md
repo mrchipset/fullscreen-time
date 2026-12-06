@@ -1,7 +1,7 @@
 # 隐私政策 / Privacy Policy
 
 **软件名称：** 全屏时间显示（Fullscreen Time）
-**版本：** V1.0.1
+**版本：** V1.0.2
 **生效日期：** 2026-11-09
 
 ## 1. 适用范围
@@ -76,7 +76,7 @@ https://github.com/mrchipset/fullscreen-time/issues
 # Privacy Policy (English)
 
 **Software:** Fullscreen Time
-**Version:** V1.0.1
+**Version:** V1.0.2
 **Effective date:** 2026-11-09
 
 Fullscreen Time is a Chrome/Edge extension that shows playback progress and the system clock while a video, the browser, or a non-video element is fullscreen.

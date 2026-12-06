@@ -13,7 +13,7 @@ pnpm run build-prod
 
 - `extension/content.js` 为生产压缩版本；
 - 不存在 `extension/content.js.map`；
-- `manifest.json` 的 version 与本次发布号一致（当前 `1.0.1`）；
+- `manifest.json` 的 version 与本次发布号一致（当前 `1.0.2`）；
 - 图标 `icon16.png` / `icon32.png` / `icon48.png` / `icon128.png` 均为正方形。
 
 打包（ZIP 根目录必须直接是 `manifest.json`）：
@@ -117,14 +117,25 @@ workflow 只发布 `site/`，不会发布 `docs/` 下的内部测试/评审文�
 
 ## 9. 更新发布
 
-1. 修改 `manifest.json` 的 `version`（例如 `1.0.1`）。
+1. 修改 `manifest.json` 的 `version`（例如 `1.0.2`）。
 2. `pnpm run build-prod`。
 3. 重新打 ZIP 并上传；不能复用旧版本号。
 4. 可使用 staged rollout。
 
 ## 10. 当前版本检查清单
 
-**v1.0.1（待发布）**
+**v1.0.2（待发布）**
+
+- [x] 新增 `fontSize` 设置（10–60 px，默认 15）：弹窗滑块 + 视频/窗口浮层共用
+- [x] 新增 `wheelZoom` 设置（默认关闭）：全屏时在时钟上滚动滚轮调字号，监听仅作用于浮层元素，页面其他区域滚轮行为不变
+- [x] 版本号已同步：`package.json`、`package-lock.json`、`manifest.json`、两份 locale、`doc.html`、README（中英）
+- [x] `extension/content.js` 为生产压缩版本（单行、无 `.map`）
+- [x] ZIP 已生成：`store/fullscreen-time-1.0.2.zip`（根目录含 `manifest.json`，无反斜杠路径）
+- [ ] 在干净 Chrome 配置中加载 `fullscreen-time-1.0.2.zip`，确认版本号显示 1.0.2
+- [ ] 开发者后台 Package 上传 1.0.2；Edge Add-ons 同步提交
+- [ ] Privacy practices 与权限说明无改动，可沿用原提交内容（未新增权限）
+
+**v1.0.1（已上架）**
 
 - [x] `extName` 已带副标题：en `Fullscreen Time: Clock & Playback Overlay`、zh_CN `Fullscreen Time：全屏时间显示`
 - [x] 摘要按「结果导向」重写（见两份 listing）
@@ -143,4 +154,20 @@ workflow 只发布 `site/`，不会发布 `docs/` 下的内部测试/评审文�
 - [x] 隐私政策源稿（`docs/privacy-policy.md`）+ 发布页（`site/privacy-policy.html`）
 - [x] GitHub Pages workflow（`.github/workflows/pages.yml`，发布 `site/`）
 - [x] GitHub Pages 隐私政策 URL 可访问（2026-11-09 实测 200）
+
+## 11. 1.0.2 更新说明（商店 What's new）
+
+中文：
+
+```text
+新增“字号”设置：在弹窗中拖动滑块即可在 10–60 px 之间调整时钟大小，视频浮层与窗口浮层共用同一字号。
+新增可选的“滚轮调整字号”：开启后，全屏时把鼠标移到时钟上滚动滚轮即可放大/缩小；默认关闭，页面其他区域的滚轮行为不受影响。
+```
+
+English:
+
+```text
+New "Font size" setting: drag the slider in the popup to set the clock size between 10 and 60 px. Both overlays share the same size.
+New optional "Scroll wheel to resize": when enabled, scroll over the clock in fullscreen to zoom it. It is off by default, and the rest of the page keeps its normal wheel behavior.
+```
 

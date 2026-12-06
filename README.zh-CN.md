@@ -47,8 +47,8 @@
 
 | 商店 | 状态 | 链接 |
 | --- | --- | --- |
-| Chrome 应用商店 | 已上架，v1.0.1 | [安装扩展](https://chromewebstore.google.com/detail/mmbiocdjckammlfdcafklhfjdlkdffcp) |
-| Microsoft Edge 加载项 | 已上架，v1.0.1 | [安装扩展](https://microsoftedge.microsoft.com/addons/detail/helkggbojmfenggmpmjfdjanbpmdbajm) |
+| Chrome 应用商店 | 已上架，v1.0.2 | [安装扩展](https://chromewebstore.google.com/detail/mmbiocdjckammlfdcafklhfjdlkdffcp) |
+| Microsoft Edge 加载项 | 已上架，v1.0.2 | [安装扩展](https://microsoftedge.microsoft.com/addons/detail/helkggbojmfenggmpmjfdjanbpmdbajm) |
 
 环境要求：Chrome 或 Edge（Chromium）**114+**；Node.js 22+、pnpm 仅构建时需要。
 
@@ -138,4 +138,4 @@ store/                # Chrome Web Store 素材与文案
 - 测试 SOP：[docs/testing-sop.md](docs/testing-sop.md)
 - Chrome Web Store 发布材料：[store/README.md](store/README.md)
 
-当前版本：`V1.0.1`
+当前版本：`V1.0.2`
