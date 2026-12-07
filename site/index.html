@@ -14,6 +14,9 @@
       --border: #dbe3f0;
       --accent: #2f63e8;
       --accent-soft: #eaf0ff;
+      --star-ink: #8a6200;
+      --star-soft: #fdf5e2;
+      --star-soft-hover: #f9ebc8;
       --radius: 16px;
     }
     @media (prefers-color-scheme: dark) {
@@ -25,6 +28,9 @@
         --border: #263550;
         --accent: #8fb0ff;
         --accent-soft: #18294d;
+        --star-ink: #f2ce6a;
+        --star-soft: #2a2312;
+        --star-soft-hover: #372d16;
       }
     }
     * { box-sizing: border-box; }
@@ -89,6 +95,44 @@
       border-color: var(--border);
     }
     .install a:hover, .install a:focus-visible { text-decoration: underline; outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .head-main { min-width: 0; }
+    .star {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      padding: 9px 15px;
+      border: 1px solid rgba(212, 160, 23, 0.45);
+      border-radius: 999px;
+      background: var(--star-soft);
+      color: var(--star-ink);
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease;
+    }
+    .star svg { flex: 0 0 auto; width: 15px; height: 15px; fill: var(--star-ink); }
+    .star:hover, .star:focus-visible {
+      transform: translateY(-1px);
+      background: var(--star-soft-hover);
+      border-color: var(--star-ink);
+      text-decoration: none;
+      outline: 2px solid var(--star-ink);
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .star, .star:hover, .star:focus-visible { transition: none; transform: none; }
+    }
+
     .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
     a {
       display: inline-flex;
@@ -108,9 +152,21 @@
 </head>
 <body>
   <main>
-    <img class="mark" src="icon.svg" alt="Fullscreen Time" width="46" height="46">
-    <h1>全屏时间显示</h1>
-    <div class="en">Fullscreen Time</div>
+    <div class="head">
+      <div class="head-main">
+        <img class="mark" src="icon.svg" alt="Fullscreen Time" width="46" height="46">
+        <h1>全屏时间显示</h1>
+        <div class="en">Fullscreen Time</div>
+      </div>
+      <a class="star" href="https://github.com/mrchipset/fullscreen-time" target="_blank" rel="noopener noreferrer"
+         aria-label="在 GitHub 上给 Fullscreen Time 点 Star" title="在 GitHub 上给 Fullscreen Time 点 Star">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M8 .9l2.1 4.3 4.7.7-3.4 3.3.8 4.7L8 11.7l-4.2 2.2.8-4.7L1.2 5.9l4.7-.7L8 .9z"/>
+        </svg>
+        <span aria-hidden="true">Star 项目 · GitHub</span>
+      </a>
+    </div>
+
     <p>在视频全屏、浏览器全屏或非视频元素全屏时，显示播放进度和系统时钟。</p>
     <p>Fullscreen Time shows playback progress and the system clock while a video, the browser, or a non-video element is fullscreen.</p>
 
