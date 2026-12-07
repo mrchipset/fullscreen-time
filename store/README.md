@@ -77,7 +77,7 @@ cd extension && zip -r -X ../store/fullscreen-time-<version>.zip . -x "*.map" &&
 启用步骤：
 
 1. 仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。
-2. 将 workflow 与 `site/` 合并到 `main`，或在 Actions 页面手动运行 `Deploy privacy policy to GitHub Pages`。
+2. 将 workflow 与 `site/` 合并到 `main`，或在 Actions 页面手动运行 `Deploy site to GitHub Pages`。
 3. workflow 会部署 `site/` 目录，页面地址为：
 
 ```text
