@@ -44,3 +44,6 @@ store/*.zip
 /*.docx
 check_content.ps1
 
+# Local blog drafts and generated figures (not published from this repo)
+docs/blog/
+
