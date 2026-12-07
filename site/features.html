@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>功能与版本 — 全屏时间显示 / Features by Release — Fullscreen Time</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f7fc;
+      --surface: #ffffff;
+      --text: #172033;
+      --muted: #5c6b82;
+      --border: #dbe3f0;
+      --accent: #2f63e8;
+      --accent-soft: #eaf0ff;
+      --gh-border: #d0d7de;
+      --gh-border-strong: #afb8c1;
+      --gh-bg: #f6f8fa;
+      --gh-bg-hover: #eef1f4;
+      --gh-text: #24292f;
+      --gh-count-text: #57606a;
+      --radius: 14px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1220;
+        --surface: #121c2e;
+        --text: #e8eefb;
+        --muted: #9aabc5;
+        --border: #263550;
+        --accent: #8fb0ff;
+        --accent-soft: #18294d;
+        --gh-border: #30363d;
+        --gh-border-strong: #484f58;
+        --gh-bg: #21262d;
+        --gh-bg-hover: #292e36;
+        --gh-text: #c9d1d9;
+        --gh-count-text: #8b949e;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 18px 56px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      line-height: 1.75;
+    }
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: clamp(24px, 4vw, 48px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 18px 50px rgba(20, 36, 70, 0.08);
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .brand-icon {
+      display: block;
+      width: 40px;
+      height: 40px;
+      padding: 5px;
+      border: 1px solid rgba(20, 45, 90, 0.12);
+      border-radius: 11px;
+      background: #eef3fb;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.85),
+        0 3px 10px rgba(20, 36, 70, 0.08);
+      object-fit: contain;
+    }
+    @media (prefers-color-scheme: dark) {
+      .brand-icon {
+        background: #e8edf6;
+        border-color: rgba(255, 255, 255, 0.18);
+      }
+    }
+    .eyebrow {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 14px 0 8px; font-size: clamp(28px, 5vw, 40px); line-height: 1.2; }
+    h2 { margin: 34px 0 10px; font-size: 20px; line-height: 1.35; }
+    p, ul { margin: 10px 0; }
+    .meta { color: var(--muted); font-size: 14px; }
+    .lede { margin: 14px 0 0; color: var(--muted); font-size: 15px; }
+
+    .release {
+      margin: 26px 0 0;
+      padding: 20px 22px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+    .release--latest {
+      border-color: var(--accent);
+      box-shadow: 0 10px 30px -18px rgba(47, 99, 232, 0.55);
+    }
+    .release-head {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 0 0 4px;
+    }
+    .version {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    @media (prefers-color-scheme: dark) {
+      .version { color: #0b1220; }
+    }
+    .release--latest .version { background: var(--accent); }
+    .release-date { color: var(--muted); font-size: 13px; }
+    .release-title { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.4; }
+    .release-en { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+
+    .changes { margin: 12px 0 0; padding-left: 20px; }
+    .changes li { margin: 9px 0; }
+    .changes li > strong { font-weight: 700; }
+    .changes .en { display: block; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+    a { color: var(--accent); }
+    code {
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--accent-soft);
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.92em;
+    }
+    hr { margin: 36px 0; border: 0; border-top: 1px solid var(--border); }
+    footer { margin-top: 36px; color: var(--muted); font-size: 13px; }
+    footer a { margin-right: 10px; }
+
+    /* GitHub-style "Star / count" split button */
+    .gh-star {
+      display: inline-flex;
+      align-items: stretch;
+      margin-left: auto;
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid var(--gh-border);
+      border-radius: 6px;
+      background: var(--gh-bg);
+      color: var(--gh-text);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      text-decoration: none;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+    .gh-star__label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px;
+      min-height: 34px;
+      white-space: nowrap;
+    }
+    .gh-star__label svg { width: 16px; height: 16px; fill: var(--gh-count-text); }
+    .gh-star__count {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 11px;
+      min-height: 34px;
+      border-left: 1px solid var(--gh-border);
+      background: transparent;
+      color: var(--gh-count-text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .gh-star__count[hidden] { display: none; }
+    .gh-star:hover,
+    .gh-star:focus-visible {
+      background: var(--gh-bg-hover);
+      border-color: var(--gh-border-strong);
+      text-decoration: none;
+    }
+    .gh-star:hover { outline: none; }
+    .gh-star:hover .gh-star__count,
+    .gh-star:focus-visible .gh-star__count { border-left-color: var(--gh-border-strong); }
+    .gh-star:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      .gh-star { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand-row">
+      <img class="brand-icon" src="icon.svg" alt="" width="40" height="40">
+      <span class="eyebrow">Fullscreen Time</span>
+      <a class="gh-star" href="https://github.com/mrchipset/fullscreen-time" target="_blank" rel="noopener noreferrer"
+         aria-label="在 GitHub 上给 Fullscreen Time 点 Star" title="在 GitHub 上给 Fullscreen Time 点 Star">
+        <span class="gh-star__label">
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Zm0 2.445L6.615 5.5a.75.75 0 0 1-.564.41l-3.097.45 2.24 2.184a.75.75 0 0 1 .216.664l-.528 3.084 2.769-1.456a.75.75 0 0 1 .698 0l2.77 1.456-.53-3.084a.75.75 0 0 1 .216-.664l2.24-2.183-3.096-.45a.75.75 0 0 1-.564-.41L8 2.694Z"/>
+          </svg>
+          <span aria-hidden="true">Star</span>
+        </span>
+        <span class="gh-star__count" id="ghStarCount" hidden></span>
+      </a>
+    </div>
+
+    <h1>功能与版本 / Features by Release</h1>
+    <p class="meta">当前版本 / Current version: V1.0.2</p>
+    <p class="lede">
+      每个版本新增了什么，按时间倒序排列。旧版本会随扩展更新自动升级，无需手动下载。
+    </p>
+    <p class="lede">
+      What each release added, newest first. The extension updates itself through the browser; no manual downloads.
+    </p>
+
+    <section class="release release--latest" aria-labelledby="v102">
+      <div class="release-head">
+        <span class="version">v1.0.2</span>
+        <span class="release-date">2026-12-06</span>
+      </div>
+      <p class="release-title" id="v102">字号可调：滑块与滚轮</p>
+      <p class="release-en">Adjustable clock size: slider and mouse wheel</p>
+      <ul class="changes">
+        <li>
+          <strong>字号设置（10–60 px）</strong>：弹窗新增滑块，右侧实时显示像素值；视频浮层与窗口浮层共用同一字号。
+          <span class="en"><strong>Font size (10–60 px):</strong> a new slider in the popup with a live pixel readout, shared by the video and window overlays.</span>
+        </li>
+        <li>
+          <strong>滚轮调整字号（默认关闭）</strong>：开启后，全屏时把光标移到时钟上滚动滚轮即可放大或缩小；开关关闭时不注册任何监听。
+          <span class="en"><strong>Wheel resize (off by default):</strong> when enabled, scroll over the clock in fullscreen to zoom it. With the toggle off, no wheel listener is attached at all.</span>
+        </li>
+        <li>
+          <strong>不影响页面原有滚轮</strong>：监听只绑定在时钟元素上（冒泡阶段），页面其他区域的滚动、缩放与播放器手势完全保持原样；字号到达 10 / 60 px 边界后不再拦截事件。
+          <span class="en"><strong>Page wheel handling untouched:</strong> the listener is scoped to the clock element in the bubble phase, so the rest of the page keeps its own scrolling and gestures; at the 10/60 px limits the event is no longer consumed.</span>
+        </li>
+        <li>
+          <strong>手感与持久化</strong>：鼠标滚轮一格约 ±2 px，触控板平滑增量按 1 px 步进并累积；改动在 400 ms 防抖后写入同步存储，退出全屏时立即落盘。
+          <span class="en"><strong>Feel and persistence:</strong> a mouse notch is about ±2 px while trackpads step 1 px at a time; changes are saved with a 400 ms debounce and flushed when fullscreen exits.</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="release" aria-labelledby="v101">
+      <div class="release-head">
+        <span class="version">v1.0.1</span>
+        <span class="release-date">2026-11-09</span>
+      </div>
+      <p class="release-title" id="v101">语言跟随系统，界面细节修正</p>
+      <p class="release-en">System language by default, UI polish</p>
+      <ul class="changes">
+        <li>
+          <strong>语言跟随系统</strong>：未手动选择过语言时，使用浏览器界面语言；中文环境自动显示简体中文。
+          <span class="en"><strong>Follows the system language:</strong> until you pick one, the extension uses the browser UI language and shows Simplified Chinese on Chinese systems.</span>
+        </li>
+        <li>
+          <strong>语言即时同步</strong>：切换语言后，弹窗、快捷键设置页、帮助页与全屏浮层文案同时更新，无需刷新。
+          <span class="en"><strong>Language propagates instantly:</strong> the popup, shortcut settings, help page and overlay labels all update without a reload.</span>
+        </li>
+        <li>
+          <strong>弹窗滚动不遮挡操作</strong>：内容滚动时底部操作区保持可见，长文案不会再盖住主按钮。
+          <span class="en"><strong>Popup actions stay visible:</strong> the footer remains pinned while the settings list scrolls.</span>
+        </li>
+        <li>
+          <strong>统一的图标与隐私入口</strong>：弹窗、设置页与帮助页使用同一套 SVG 图标；「隐私」按钮直接打开公开的隐私政策页面。
+          <span class="en"><strong>Consistent icon and privacy entry:</strong> one SVG icon set across pages, and the Privacy button opens the public policy page.</span>
+        </li>
+        <li>
+          <strong>商店信息更新</strong>：名称带副标题，摘要改为结果导向，并刷新首图与安装徽章。
+          <span class="en"><strong>Store listing refresh:</strong> subtitle in the store name, outcome-first summary, new cover image and install badges.</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="release" aria-labelledby="v100">
+      <div class="release-head">
+        <span class="version">v1.0.0</span>
+        <span class="release-date">2026-10-19</span>
+      </div>
+      <p class="release-title" id="v100">首个公开版本</p>
+      <p class="release-en">Initial public release</p>
+      <ul class="changes">
+        <li>
+          <strong>视频浮层</strong>：显示 <code>当前时间 / 总时长 | 系统时钟</code>，每秒刷新。
+          <span class="en"><strong>Video overlay:</strong> current time / duration | system clock, updated every second.</span>
+        </li>
+        <li>
+          <strong>浏览器与其他全屏</strong>：F11 浏览器全屏和非视频元素全屏只显示 <code>HH:MM:SS</code> 时钟，且不会与视频浮层叠加。
+          <span class="en"><strong>Browser and element fullscreen:</strong> shows only the clock in F11 or non-video element fullscreen, and never stacks with the video overlay.</span>
+        </li>
+        <li>
+          <strong>原生视频全屏可见</strong>：使用 Popover 顶层的浮层方案，浮层不会被全屏视频盖住。
+          <span class="en"><strong>Visible over native video fullscreen:</strong> the overlay lives in the browser top layer so fullscreen video cannot cover it.</span>
+        </li>
+        <li>
+          <strong>布局与位置</strong>：固定在顶部居中，或切换为浮动并拖动；视频与窗口的位置分别记忆，可一键重置。
+          <span class="en"><strong>Layout and position:</strong> snap to top center or drag a floating clock; video and window positions are stored separately and can be reset.</span>
+        </li>
+        <li>
+          <strong>快捷键</strong>：<code>F9</code> 切换布局、<code>F10</code> 切换显示；设置页可录制自定义组合键，校验冲突与浏览器保留键，支持 Esc 取消、Delete 解绑、恢复默认。
+          <span class="en"><strong>Shortcuts:</strong> F9 toggles layout and F10 toggles visibility; a recorder supports custom combinations with conflict and reserved-key checks, Esc to cancel, Delete to unbind, and reset to defaults.</span>
+        </li>
+        <li>
+          <strong>关闭与恢复</strong>：浮层提供关闭按钮，退出全屏后自动恢复显示。
+          <span class="en"><strong>Dismiss and restore:</strong> the close button hides the clock, which returns after leaving fullscreen.</span>
+        </li>
+        <li>
+          <strong>显示开关</strong>：秒数、播放进度和空闲自动隐藏均可独立开关。
+          <span class="en"><strong>Display toggles:</strong> seconds, playback progress and idle auto-hide can be switched independently.</span>
+        </li>
+        <li>
+          <strong>兼容性</strong>：支持 iframe / embed / object 播放器、多视频页面、SPA 动态加载的视频，以及直播（时长显示为 <code>--:--</code>）。
+          <span class="en"><strong>Compatibility:</strong> iframe/embed/object players, multiple videos, SPA-loaded videos and live streams (duration shows as <code>--:--</code>).</span>
+        </li>
+        <li>
+          <strong>可访问性与隐私</strong>：中英双语、深色模式、减少动态效果与键盘操作；仅本地读取播放时间，无开发者服务器、无远程代码、无统计。
+          <span class="en"><strong>Accessibility and privacy:</strong> bilingual UI, dark mode, reduced motion and keyboard support; playback time is read locally with no developer server, remote code or analytics.</span>
+        </li>
+      </ul>
+    </section>
+
+    <hr>
+    <footer>
+      全屏时间显示 / Fullscreen Time · V1.0.2 · 2026-12-06<br>
+      <a href="index.html">首页 / Home</a>
+      <a href="privacy-policy.html">隐私政策 / Privacy Policy</a>
+      <a href="https://github.com/mrchipset/fullscreen-time/issues">问题反馈 / Issues</a>
+    </footer>
+  </main>
+  <script>
+    // Star count is decorative: it appears only if the public GitHub API answers,
+    // so the page still works offline or where api.github.com is unreachable.
+    (function () {
+      var countEl = document.getElementById('ghStarCount');
+      if (!countEl || typeof fetch !== 'function') return;
+
+      fetch('https://api.github.com/repos/mrchipset/fullscreen-time', {
+        headers: { Accept: 'application/vnd.github+json' }
+      })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (data) {
+          if (!data || typeof data.stargazers_count !== 'number') return;
+          var n = data.stargazers_count;
+          var text;
+          if (n >= 1000) {
+            text = String(Math.round(n / 100) / 10);
+            if (text.endsWith('.0')) text = text.slice(0, -2);
+            text += 'k';
+          } else {
+            text = String(n);
+          }
+          countEl.textContent = text;
+          countEl.removeAttribute('hidden');
+        })
+        .catch(function () {});
+    })();
+  </script>
+</body>
+</html>

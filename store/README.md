@@ -69,6 +69,8 @@ cd extension && zip -r -X ../store/fullscreen-time-<version>.zip . -x "*.map" &&
 商店的 Privacy policy URL 必须是公开可访问的网页。仓库已准备：
 
 - `site/privacy-policy.html` — 实际发布的静态页面
+- `site/index.html` — 落地页（安装入口、Star 按钮）
+- `site/features.html` — 功能与版本页面（按版本列出新增功能）
 - `docs/privacy-policy.md` — 内容源稿（修改政策时请同步更新 HTML）
 - `.github/workflows/pages.yml` — GitHub Actions 发布 workflow
 
@@ -79,6 +81,8 @@ cd extension && zip -r -X ../store/fullscreen-time-<version>.zip . -x "*.map" &&
 3. workflow 会部署 `site/` 目录，页面地址为：
 
 ```text
+https://mrchipset.github.io/fullscreen-time/                  # 落地页
+https://mrchipset.github.io/fullscreen-time/features.html     # 功能与版本
 https://mrchipset.github.io/fullscreen-time/privacy-policy.html
 ```
 
