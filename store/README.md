@@ -53,6 +53,7 @@ cd extension && zip -r -X ../store/fullscreen-time-<version>.zip . -x "*.map" &&
 
 - 商店图标：`extension/icons/icon128.png`（128×128）。
 - 截图：`store/screenshots/01-overlay-fix.png`（中文首图）、`02-popup.png`、`03-settings.png`（1280×800）；英文同套在 `store/screenshots/en/`。
+- 弹窗截图的「实拍」来源：`store/source/popup.png` / `popup-en.png`（2×，360×1034 CSS）。两张图需从实际弹窗重新截取，并包含「字号」滑块与「滚轮调整字号」开关；`store/screenshot-popup*.html` 内嵌这两张图，改完源图后按 1280×800 重新渲染 `02-popup.png`。
 - **首图用 `*-overlay-fix.png`**，不要用旧的 `01-overlay.png`：旧图底部保留了被压暗的播放器进度条，且文案重复三层。
 - 新首图由 `store/tools/render_covers.py` 生成（Pillow，底图 `store/source/overlay.png`，1280×800）。修改文案后重跑：`python store/tools/render_covers.py`（需要 Pillow，脚本内路径按本机绝对路径写，换机器时改 `REPO` 常量）。
 - 宣传图：

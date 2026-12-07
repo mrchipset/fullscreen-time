@@ -239,15 +239,18 @@
     box-shadow: inset 0 0 0 1px rgba(21, 39, 72, 0.08);
   }
 
-  /* Actual English popup capture. The empty lower canvas is cropped away;
-     the full popup content is shown at 0.443x in the tall card. */
+  /* Actual English popup capture. Fit it to the card height so the whole
+     settings panel (including font size and wheel controls) stays visible. */
   .popup-viewport img {
     position: absolute;
-    top: -11px;
-    left: 9.5px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
     display: block;
-    width: 319px;
-    height: auto;
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
   }
 </style>
 </head>
@@ -278,6 +281,20 @@
           <div>
             <p class="feature-title">Browser overlay</p>
             <p class="feature-desc">Fullscreen without video</p>
+          </div>
+        </div>
+        <div class="feature">
+          <span class="dot"></span>
+          <div>
+            <p class="feature-title">Font size</p>
+            <p class="feature-desc">Slider, 10–60 px</p>
+          </div>
+        </div>
+        <div class="feature">
+          <span class="dot"></span>
+          <div>
+            <p class="feature-title">Wheel resize</p>
+            <p class="feature-desc">Scroll over the clock (optional)</p>
           </div>
         </div>
         <div class="feature">
