@@ -67,6 +67,7 @@ Productivity（生产力工具）
 1. `store/screenshots/01-overlay-fix.png` — 视频全屏浮层
 2. `store/screenshots/02-popup.png` — 弹窗设置
 3. `store/screenshots/03-settings.png` — 快捷键设置
+4. `store/screenshots/04-clock.png` — 左侧功能介绍 + 右侧时钟浮层
 
 ## 支持 URL
 

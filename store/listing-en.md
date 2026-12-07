@@ -67,6 +67,7 @@ English, Chinese (Simplified)
 1. `store/screenshots/en/01-overlay-fix.png` — video fullscreen overlay
 2. `store/screenshots/en/02-popup.png` — popup settings
 3. `store/screenshots/en/03-settings.png` — shortcut settings
+4. `store/screenshots/en/04-clock.png` — feature copy on the left, clock overlay on the right
 
 ## Support URL
 
