@@ -88,7 +88,7 @@ pnpm run clean        # 清理构建产物
 
 - `src/` 是内容脚本源码，构建产物为 `extension/content.js`，该文件提交在仓库中。
 - 发布与验收请使用 `pnpm run build-prod`。
-- 在 `v*` tag 上由 [`.github/workflows/release.yml`](.github/workflows/release.yml) 自动构建并发布 ZIP、可选 CRX 与 SHA256SUMS。
+- 在 `v*` tag 上由 [`.github/workflows/release.yml`](.github/workflows/release.yml) 自动构建，并把 ZIP、可选 CRX 与 SHA256SUMS 上传到 **draft** Release，由你手动发布。
 - VSCode 可按 F5 启动「Debug Chrome Extension」配置；source map 只在 `build-dev` 中存在。
 - 手动验收流程见 [docs/testing-sop.md](docs/testing-sop.md)。
 

@@ -35,14 +35,16 @@ cd extension && zip -r -X ../store/fullscreen-time-<version>.zip . -x "*.map" &&
 `.github/workflows/release.yml` 会自动完成上面的构建与打包。触发方式二选一：
 
 - 推送与 `manifest.json` 版本一致的 tag：`git tag v1.0.2 && git push origin v1.0.2`；
-- 在 Actions 页面手动运行 **Release extension**（可选填写 `tag`，以及 prerelease / draft）。
+- 在 Actions 页面手动运行 **Release extension**（可选填写 `tag`；留空则用 `v<manifest version>`）。
 
 workflow 先校验 `extension/manifest.json` 与 `package.json` 的版本一致，然后：
 
 1. `pnpm install --frozen-lockfile` + `pnpm run build-prod`；
 2. 生成 `fullscreen-time-<version>.zip`（ZIP 根目录直接是 `manifest.json`，不含 `.map`）；
 3. 生成 `fullscreen-time-<version>.crx`（可选，见下）；
-4. 生成 `SHA256SUMS.txt`，上传到 Actions artifacts，并创建 GitHub Release（release notes 自动生成）。
+4. 生成 `SHA256SUMS.txt`，上传到 Actions artifacts，并创建 **draft** GitHub Release（release notes 自动生成）。
+
+**workflow 只创建草稿，从不自动发布**：每次运行都会先删掉同 tag 的旧草稿，再生成新的草稿；确认附件、release note、`latest` / pre-release 标记无误后，在 Release 页面手动点 **Publish release** 才会创建/推送 `v<version>` tag 并对外发布。
 
 release tag 必须是 `v<version>`（例如 `v1.0.2`）；版本不一致时 workflow 直接失败，避免发布版本号与包内不一致的产物。
 

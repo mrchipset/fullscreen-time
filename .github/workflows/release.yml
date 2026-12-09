@@ -1,11 +1,13 @@
 name: Release extension
 
 # Builds the production bundle, packages the extension as ZIP (and an optional
-# self-signed CRX) and publishes everything to a GitHub Release.
+# self-signed CRX) and uploads everything to a DRAFT GitHub Release.
 #
 # - Push a tag whose name matches the manifest version, e.g. `v1.0.2`
 # - Or run this workflow manually from the Actions tab
 #
+# Every run stops at a draft, so the notes, assets and the `latest` /
+# pre-release flags can be reviewed before someone publishes it by hand.
 # The CRX step is skipped unless the CRX_PRIVATE_KEY secret is configured.
 
 on:
@@ -18,16 +20,6 @@ on:
         description: "Release tag (defaults to v<version from manifest.json>)"
         required: false
         type: string
-      prerelease:
-        description: Publish as a pre-release
-        required: false
-        type: boolean
-        default: false
-      draft:
-        description: Create the release as a draft
-        required: false
-        type: boolean
-        default: false
 
 permissions:
   contents: write
@@ -38,7 +30,7 @@ concurrency:
 
 jobs:
   release:
-    name: Build & publish
+    name: Build & draft
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -61,8 +53,6 @@ jobs:
         id: meta
         env:
           TAG_INPUT: ${{ inputs.tag }}
-          PRERELEASE_INPUT: ${{ inputs.prerelease }}
-          DRAFT_INPUT: ${{ inputs.draft }}
           PUSH_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
         run: |
           set -euo pipefail
@@ -80,22 +70,9 @@ jobs:
             exit 1
           fi
 
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-            prerelease="${PRERELEASE_INPUT:-false}"
-            draft="${DRAFT_INPUT:-false}"
-          else
-            case "$tag" in
-              *-*) prerelease=true ;;
-              *) prerelease=false ;;
-            esac
-            draft=false
-          fi
-
           {
             echo "version=$version"
             echo "tag=$tag"
-            echo "prerelease=$prerelease"
-            echo "draft=$draft"
           } >> "$GITHUB_OUTPUT"
 
       - name: Install dependencies
@@ -157,13 +134,29 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
-      - name: Publish GitHub Release
+      # A draft may be left over from an earlier run of the same tag; GitHub
+      # allows several drafts to share a tag name, so clear them out first to
+      # avoid publishing a stale duplicate by mistake.
+      - name: Remove stale drafts for this tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+          ids="$(gh api --paginate "repos/$REPO/releases?per_page=100" \
+            --jq ".[] | select(.draft and .tag_name == \"$TAG\") | .id" || true)"
+          for id in $ids; do
+            echo "deleting stale draft release $id for $TAG"
+            gh api -X DELETE "repos/$REPO/releases/$id"
+          done
+
+      - name: Create draft GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
           name: ${{ steps.meta.outputs.tag }}
           files: dist/*
-          draft: ${{ steps.meta.outputs.draft == 'true' }}
-          prerelease: ${{ steps.meta.outputs.prerelease == 'true' }}
+          draft: true
           generate_release_notes: true
           fail_on_unmatched_files: true
