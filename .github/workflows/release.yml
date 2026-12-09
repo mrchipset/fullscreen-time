@@ -1,0 +1,169 @@
+name: Release extension
+
+# Builds the production bundle, packages the extension as ZIP (and an optional
+# self-signed CRX) and publishes everything to a GitHub Release.
+#
+# - Push a tag whose name matches the manifest version, e.g. `v1.0.2`
+# - Or run this workflow manually from the Actions tab
+#
+# The CRX step is skipped unless the CRX_PRIVATE_KEY secret is configured.
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (defaults to v<version from manifest.json>)"
+        required: false
+        type: string
+      prerelease:
+        description: Publish as a pre-release
+        required: false
+        type: boolean
+        default: false
+      draft:
+        description: Create the release as a draft
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build & publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # Fails fast on a version mismatch so a release tag can never ship a
+      # bundle whose manifest version disagrees with it.
+      - name: Resolve version and release tag
+        id: meta
+        env:
+          TAG_INPUT: ${{ inputs.tag }}
+          PRERELEASE_INPUT: ${{ inputs.prerelease }}
+          DRAFT_INPUT: ${{ inputs.draft }}
+          PUSH_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          set -euo pipefail
+
+          version="$(node -p "require('./extension/manifest.json').version")"
+          package_version="$(node -p "require('./package.json').version")"
+          if [ "$version" != "$package_version" ]; then
+            echo "::error::extension/manifest.json version ($version) does not match package.json version ($package_version)"
+            exit 1
+          fi
+
+          tag="${TAG_INPUT:-${PUSH_TAG:-v$version}}"
+          if [ "$tag" != "v$version" ]; then
+            echo "::error::release tag '$tag' must be v$version (from extension/manifest.json)"
+            exit 1
+          fi
+
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            prerelease="${PRERELEASE_INPUT:-false}"
+            draft="${DRAFT_INPUT:-false}"
+          else
+            case "$tag" in
+              *-*) prerelease=true ;;
+              *) prerelease=false ;;
+            esac
+            draft=false
+          fi
+
+          {
+            echo "version=$version"
+            echo "tag=$tag"
+            echo "prerelease=$prerelease"
+            echo "draft=$draft"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build production bundle
+        run: pnpm run build-prod
+
+      - name: Verify build output
+        run: |
+          set -euo pipefail
+          test -s extension/content.js || { echo "::error::extension/content.js is missing or empty"; exit 1; }
+          if [ -e extension/content.js.map ]; then
+            echo "::error::production build must not emit a source map"
+            exit 1
+          fi
+
+      # ZIP root must contain manifest.json directly, so pack from inside
+      # extension/ instead of archiving the directory itself.
+      - name: Package ZIP
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cd extension
+          zip -r -X "../dist/fullscreen-time-${VERSION}.zip" . -x "*.map" -x "*.DS_Store"
+          cd ..
+          unzip -l "dist/fullscreen-time-${VERSION}.zip" | grep -q "manifest.json"
+
+      - name: Package CRX (optional)
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          CRX_PRIVATE_KEY: ${{ secrets.CRX_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CRX_PRIVATE_KEY:-}" ]; then
+            echo "::notice::CRX_PRIVATE_KEY is not set; skipping CRX packaging, the release will ship the ZIP only."
+            exit 0
+          fi
+          key="$RUNNER_TEMP/crx-private-key.pem"
+          umask 077
+          printf '%s' "$CRX_PRIVATE_KEY" | base64 -d > "$key"
+          npx --yes crx3@2 -p "$key" -o "dist/fullscreen-time-${VERSION}.crx" extension
+          rm -f "$key"
+          head -c 4 "dist/fullscreen-time-${VERSION}.crx" | grep -q Cr24
+
+      - name: Write checksums
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum ./* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: fullscreen-time-${{ steps.meta.outputs.version }}
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: ${{ steps.meta.outputs.tag }}
+          files: dist/*
+          draft: ${{ steps.meta.outputs.draft == 'true' }}
+          prerelease: ${{ steps.meta.outputs.prerelease == 'true' }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true

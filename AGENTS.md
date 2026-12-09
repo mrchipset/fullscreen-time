@@ -17,6 +17,10 @@ pnpm run clean        # removes extension/content.js and any .map
 - `pnpm run clean` is PowerShell-compatible.
 - The committed `extension/content.js` is the **production** build. Rebuild after any
   `src/` change; use `build-dev` for readable debugging output.
+- Releases: `.github/workflows/release.yml` builds the production bundle and publishes
+  ZIP/CRX artifacts to a GitHub Release on `v*` tags (or manual dispatch). It fails when
+  `extension/manifest.json`, `package.json`, and the tag version disagree; CRX signing is
+  opt-in via the `CRX_PRIVATE_KEY` secret.
 
 ## Source → built output
 

@@ -88,6 +88,7 @@ pnpm run clean        # remove build artifacts
 
 - `src/` contains the content-script source; the build artifact is `extension/content.js` and is committed.
 - Use `pnpm run build-prod` for release and acceptance builds.
+- Releases are built and published by [`.github/workflows/release.yml`](.github/workflows/release.yml) on `v*` tags (ZIP + optional CRX + SHA256SUMS).
 - VSCode can start the **Debug Chrome Extension** configuration with F5; source maps exist only in `build-dev`.
 - Manual acceptance procedure (written in Chinese): [docs/testing-sop.md](docs/testing-sop.md).
 

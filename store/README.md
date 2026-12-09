@@ -30,6 +30,37 @@ cd extension && zip -r -X ../store/fullscreen-time-<version>.zip . -x "*.map" &&
 
 不要把 `store/`、`docs/`、`copyright/`、`testpage/`、`node_modules/` 或截图打进 ZIP。
 
+### 1.1 GitHub Actions 自动打包与发布
+
+`.github/workflows/release.yml` 会自动完成上面的构建与打包。触发方式二选一：
+
+- 推送与 `manifest.json` 版本一致的 tag：`git tag v1.0.2 && git push origin v1.0.2`；
+- 在 Actions 页面手动运行 **Release extension**（可选填写 `tag`，以及 prerelease / draft）。
+
+workflow 先校验 `extension/manifest.json` 与 `package.json` 的版本一致，然后：
+
+1. `pnpm install --frozen-lockfile` + `pnpm run build-prod`；
+2. 生成 `fullscreen-time-<version>.zip`（ZIP 根目录直接是 `manifest.json`，不含 `.map`）；
+3. 生成 `fullscreen-time-<version>.crx`（可选，见下）；
+4. 生成 `SHA256SUMS.txt`，上传到 Actions artifacts，并创建 GitHub Release（release notes 自动生成）。
+
+release tag 必须是 `v<version>`（例如 `v1.0.2`）；版本不一致时 workflow 直接失败，避免发布版本号与包内不一致的产物。
+
+自签名 CRX（可选）：
+
+```bash
+openssl genrsa -out crx-key.pem 2048
+base64 -w0 crx-key.pem   # macOS: base64 -i crx-key.pem | tr -d '\n'
+```
+
+把 base64 文本保存为仓库 Secret `CRX_PRIVATE_KEY`（Settings → Secrets and variables → Actions）；PowerShell 可以直接：
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes('crx-key.pem')) | gh secret set CRX_PRIVATE_KEY
+```
+
+没有该 Secret 时 workflow 只发布 ZIP，并输出一条 notice。注意：自签名 CRX 的扩展 ID 与商店版本不同，主要用于开发者模式或企业策略侧载，Chrome Web Store / Edge Add-ons 仍上传 ZIP。请妥善保管 `crx-key.pem`，更换私钥会改变 CRX 的扩展 ID。
+
 ## 2. 注册开发者账号
 
 1. 打开 https://chrome.google.com/webstore/devconsole
